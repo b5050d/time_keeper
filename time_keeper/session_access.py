@@ -48,7 +48,7 @@ class SessionRepository:
             now = datetime.now()
 
             session_time = int((now - sesh.session_start_time).total_seconds())
-            session_hours = round(session_time // 3600, 2)
+            session_hours = round(session_time / 3600, 2)
 
             sesh.session_end_time = now
             sesh.session_duration = session_hours

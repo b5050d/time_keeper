@@ -8,9 +8,10 @@ This module is responsible for getting a session from the database.
 import os
 from contextlib import contextmanager
 
-FAKE_PATH = "/home/b5050d/Workspace/procedures/scratch/fake"
+DB_DIR = os.path.expanduser("~/.local/share/time_keeper")
+os.makedirs(DB_DIR, exist_ok=True)
 
-db_path = os.path.join(FAKE_PATH, "test.db")
+db_path = os.path.join(DB_DIR, "time_keeper.db")
 DATABASE_URL = f"sqlite:///{db_path}"
 
 # db.py
@@ -29,6 +30,7 @@ Base = declarative_base()
 
 @contextmanager
 def get_session():
+    Base.metadata.create_all(engine)
     session = SessionLocal()
     try:
         yield session

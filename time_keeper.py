@@ -9,7 +9,7 @@ import argparse
 from time_keeper.project_access import ProjectRepository
 from time_keeper.session_access import SessionRepository
 from time_keeper.get_session import get_session
-
+from sqlalchemy.exc import OperationalError
 
 def cmd_begin(args):
     print(f"Starting timer for project: {args.project}")
@@ -17,24 +17,24 @@ def cmd_begin(args):
         print("Error: Project name is required.")
         return
     
-    session = get_session()
-    prorep = ProjectRepository(session)
-    sesrep = SessionRepository(session)
-    
-    # TODO - Add the project to the repo if it does not exist
-    if not prorep.does_project_exist(args.project):
-        prorep.create(args.project)
+    with get_session() as session:
+        prorep = ProjectRepository(session)
+        sesrep = SessionRepository(session)
+        
+        # TODO - Add the project to the repo if it does not exist
+        if not prorep.does_project_exist(args.project):
+            prorep.create(args.project)
 
-    # TODO - Get the project object
-    project = prorep.get_by_name(args.project)
+        # TODO - Get the project object
+        project = prorep.get_by_name(args.project)
 
-    # TODO - Check that there are no open sessions across all projects
-    if sesrep.are_there_open_sessions():
-        print("Error: There are already open sessions for other projects.")
-        return
+        # TODO - Check that there are no open sessions across all projects
+        if sesrep.are_there_open_sessions():
+            print("Error: There are already open sessions for other projects.")
+            return
 
-    # TODO - Create a new session for the project
-    session = sesrep.open_session(project.project_id)
+        # TODO - Create a new session for the project
+        session = sesrep.open_session(project.project_id)
 
 
 def cmd_end(args):
@@ -42,38 +42,43 @@ def cmd_end(args):
     if args.message:
         print(f"Note: {args.message}")
 
-    session = get_session()
-    prorep = ProjectRepository(session)
-    sesrep = SessionRepository(session)
+    with get_session() as session:
+        prorep = ProjectRepository(session)
+        sesrep = SessionRepository(session)
 
-    # TODO - Get the project object
-    project = prorep.get_by_name(args.project)
+        # TODO - Get the project object
+        project = prorep.get_by_name(args.project)
 
-    # TODO - Check that there is an open session for the project
-    if not sesrep.is_there_open_session(project.project_id):
-        print(f"Error: There is no open session for project {args.project}.")
-        return
-    
-    # Get the open session for the project
-    sesh = sesrep.get_open_session(project.project_id)
+        # TODO - Check that there is an open session for the project
+        if not sesrep.is_there_open_session(project.project_id):
+            print(f"Error: There is no open session for project {args.project}.")
+            return
+        
+        # Get the open session for the project
+        sesh = sesrep.get_open_session(project.project_id)
 
-    # TODO - End the open session for the project
-    sesrep.close_session(sesh.session_id, notes=args.message)
+        # TODO - End the open session for the project
+        sesrep.close_session(sesh.session_id, notes=args.message)
 
 
 def cmd_print(args):
     print(f"Showing history for project: {args.project}")
 
-    session = get_session()
-    prorep = ProjectRepository(session)
-    sesrep = SessionRepository(session)
+    with get_session() as session:
+        prorep = ProjectRepository(session)
+        sesrep = SessionRepository(session)
 
-    # TODO - Get the project object
-    project = prorep.get_by_name(args.project)
+        # TODO - Get the project object
+        project = prorep.get_by_name(args.project)
 
-    sessions = sesrep.get_all_sessions(project.project_id)
-    for sesh in sessions:
-        print(f"Session ID: {sesh.session_id}, Start: {sesh.start_time}, End: {sesh.end_time}, Notes: {sesh.session_notes}")
+        sessions = sesrep.get_all_sessions(project.project_id)
+        for sesh in sessions:
+            id = sesh.session_id
+            start = sesh.session_start_time
+            end = sesh.session_end_time
+            duration = sesh.session_duration
+            notes = sesh.session_notes
+            print(f"Session ID: {id}, Duration: {duration}, Start: {start}, End: {end}, Notes: {notes}")
 
 
 def main():
