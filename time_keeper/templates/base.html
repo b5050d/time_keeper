@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Time Keeper{% endblock %}</title>
+    <style>
+        :root {
+            --bg:        #0d0f14;
+            --surface:   #161a22;
+            --border:    #252a35;
+            --accent:    #5b8dee;
+            --accent-dim:#3a5fa8;
+            --text:      #e2e8f0;
+            --muted:     #6b7280;
+            --nav-h:     56px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Nav ─────────────────────────────────────────── */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--nav-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+
+        .nav-brand .clock-icon {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        /* Simple clock hands drawn in CSS */
+        .nav-brand .clock-icon::before,
+        .nav-brand .clock-icon::after {
+            content: '';
+            position: absolute;
+            background: var(--accent);
+            border-radius: 2px;
+            transform-origin: bottom center;
+        }
+        .nav-brand .clock-icon::before {
+            width: 2px;
+            height: 8px;
+            bottom: 50%;
+            left: calc(50% - 1px);
+            transform: rotate(-30deg);
+        }
+        .nav-brand .clock-icon::after {
+            width: 2px;
+            height: 6px;
+            bottom: 50%;
+            left: calc(50% - 1px);
+            transform: rotate(80deg);
+        }
+
+        .nav-brand-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text);
+        }
+
+        .nav-brand-text span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: block;
+            padding: 0.4rem 0.85rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: color 0.15s, background 0.15s;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text);
+            background: var(--border);
+        }
+
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        /* ── Page content ─────────────────────────────────── */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        /* ── Utility ──────────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-brand">
+        <div class="clock-icon"></div>
+        <span class="nav-brand-text">Time<span>Keeper</span></span>
+    </a>
+
+    <ul class="nav-links">
+        <li><a href="/"         {% if request.path == '/'          %}class="active"{% endif %}>Home</a></li>
+        <li><a href="/projects" {% if request.path == '/projects'  %}class="active"{% endif %}>Projects</a></li>
+        <li><a href="/sessions" {% if request.path == '/sessions'  %}class="active"{% endif %}>Sessions</a></li>
+    </ul>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

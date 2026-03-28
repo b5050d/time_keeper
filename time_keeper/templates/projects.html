@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Projects — Time Keeper{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 2.5rem 0 2rem;
+    }
+
+    .page-header .eyebrow {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .page-header h1 {
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .divider {
+        width: 48px;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 2px;
+        margin-top: 0.5rem;
+    }
+
+    /* ── Table card ───────────────────────────────────── */
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead tr {
+        background: #1c2130;
+        border-bottom: 1px solid var(--border);
+    }
+
+    thead th {
+        padding: 0.85rem 1.25rem;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.12s;
+    }
+
+    tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background: #1a1f2b;
+    }
+
+    tbody td {
+        padding: 1rem 1.25rem;
+        font-size: 0.92rem;
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .project-name {
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .id-badge {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        background: #1e2535;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        font-size: 0.78rem;
+        font-family: 'Courier New', monospace;
+        color: var(--muted);
+    }
+
+    /* ── Empty state ──────────────────────────────────── */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .empty-state .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+    }
+
+    .empty-state p {
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <span class="eyebrow">Overview</span>
+    <h1>Projects</h1>
+    <div class="divider"></div>
+</section>
+
+<div class="table-card">
+    {% if projects %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Project Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td><span class="id-badge">{{ project.project_id }}</span></td>
+                <td><span class="project-name">{{ project.project_name }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">&#9200;</div>
+        <p>No projects yet. Start one from the command line.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

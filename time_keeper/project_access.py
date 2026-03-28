@@ -30,16 +30,33 @@ class ProjectRepository:
         """
         Get project by ID
         """
-        return self.session.query(Project).filter(Project.project_id == project_id).first()
-    
+        return (
+            self.session.query(Project).filter(Project.project_id == project_id).first()
+        )
+
     def get_by_name(self, project_name: str):
         """
         Get project by name
         """
-        return self.session.query(Project).filter(Project.project_name == project_name).first()
-    
+        return (
+            self.session.query(Project)
+            .filter(Project.project_name == project_name)
+            .first()
+        )
+
+    def get_all(self):
+        """
+        Get all projects
+        """
+        return self.session.query(Project).order_by(Project.project_name).all()
+
     def does_project_exist(self, project_name: str):
         """
         Check if a project exists by name
         """
-        return self.session.query(Project).filter(Project.project_name == project_name).first() is not None
+        return (
+            self.session.query(Project)
+            .filter(Project.project_name == project_name)
+            .first()
+            is not None
+        )

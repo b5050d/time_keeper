@@ -37,7 +37,6 @@ def prorep(session):
     return ProjectRepository(session)
 
 
-
 @pytest.fixture
 def sesrep(session):
     return SessionRepository(session)
@@ -55,7 +54,7 @@ def test_close_session(prorep, sesrep):
     assert session.session_id is not None
 
     sesrep.close_session(session.session_id)
-    closed_session = sesrep.get_open_session(project.project_id)    
+    closed_session = sesrep.get_open_session(project.project_id)
     assert closed_session is None
 
 
@@ -76,7 +75,7 @@ def test_close_session_with_notes(prorep, sesrep):
 
     notes = "This is a test note."
     sesrep.close_session(session.session_id, notes=notes)
-    closed_session = sesrep.get_open_session(project.project_id)    
+    closed_session = sesrep.get_open_session(project.project_id)
     assert closed_session is None
     assert session.session_notes == notes
 
@@ -113,6 +112,7 @@ def test_are_there_open_sessions(prorep, sesrep):
     result = sesrep.are_there_open_sessions()
     assert result is True
 
+
 def test_is_there_open_session_per_project(prorep, sesrep):
     # Assume that the project id was found
     proj1 = prorep.create("project1")
@@ -138,6 +138,7 @@ def test_is_there_open_session_per_project(prorep, sesrep):
     sesrep.close_session(session1.session_id)
     result = sesrep.is_there_open_session(proj1.project_id)
     assert result is False
+
 
 def test_get_all_sessions_per_project(prorep, sesrep):
     proj1 = prorep.create("project1")

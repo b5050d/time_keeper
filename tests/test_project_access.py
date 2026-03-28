@@ -43,7 +43,7 @@ def test_create_project(prorep):
 
 def test_get_project_by_id(prorep):
     # Check what happens when no project exists
-    result = prorep.get_by_id(1) 
+    result = prorep.get_by_id(1)
     assert result is None
 
     # Check what happens when there are projects, but no matching project

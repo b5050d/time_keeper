@@ -11,16 +11,17 @@ from time_keeper.session_access import SessionRepository
 from time_keeper.get_session import get_session
 from sqlalchemy.exc import OperationalError
 
+
 def cmd_begin(args):
     print(f"Starting timer for project: {args.project}")
     if not args.project:
         print("Error: Project name is required.")
         return
-    
+
     with get_session() as session:
         prorep = ProjectRepository(session)
         sesrep = SessionRepository(session)
-        
+
         # TODO - Add the project to the repo if it does not exist
         if not prorep.does_project_exist(args.project):
             prorep.create(args.project)
@@ -53,7 +54,7 @@ def cmd_end(args):
         if not sesrep.is_there_open_session(project.project_id):
             print(f"Error: There is no open session for project {args.project}.")
             return
-        
+
         # Get the open session for the project
         sesh = sesrep.get_open_session(project.project_id)
 
@@ -78,7 +79,9 @@ def cmd_print(args):
             end = sesh.session_end_time
             duration = sesh.session_duration
             notes = sesh.session_notes
-            print(f"Session ID: {id}, Duration: {duration}, Start: {start}, End: {end}, Notes: {notes}")
+            print(
+                f"Session ID: {id}, Duration: {duration}, Start: {start}, End: {end}, Notes: {notes}"
+            )
 
 
 def main():

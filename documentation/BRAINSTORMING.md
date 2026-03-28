@@ -17,3 +17,15 @@
 
 ^ The above would literally just print out for each session, the start time, the stop time, total time worked, and the comment, with some formatting for readability
 
+
+## Ok, moving to a web based solution that I can run on my raspberry pi and access on my home network or from elsewhere if I want to
+- Simple Flask app (dont even need threads)
+- Simple Sqlite3 DB stored locally on RPi
+- Endpoint Ideas:
+    - Projects view (view all projects that I have)
+    - Project View (view and visualize sessions over time)
+    - Start and Stop a session...
+        - A single endpoint
+        - A drop down for a project
+        - A big start button
+        - A 

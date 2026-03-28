@@ -6,6 +6,9 @@ This is a python based application that was designed to run on Linux
 
 ## Overview
 
+
+##
+
 ## Usage
 
 > python time_keeper.py begin -p project1
@@ -20,6 +23,8 @@ This is a python based application that was designed to run on Linux
 - Add a command to delete a project
 - Add a plot feature to show work over time
 - Look into making this a command line util that I can use across my system
+- Add linting
+- Add continuous integration
 
 
 ### Database Location

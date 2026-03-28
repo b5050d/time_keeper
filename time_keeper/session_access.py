@@ -9,6 +9,7 @@ from time_keeper.get_session import Base
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from datetime import datetime
 
+
 class Session(Base):
     __tablename__ = "sessions"
 
@@ -25,7 +26,7 @@ class Session(Base):
 
 class SessionRepository:
     def __init__(self, session):
-        self.session = session    
+        self.session = session
 
     def open_session(self, project_id: int):
         now = datetime.now()
@@ -35,7 +36,7 @@ class SessionRepository:
             session_duration=None,
             session_notes=None,
             session_closed=0,
-            project_id=project_id
+            project_id=project_id,
         )
         self.session.add(sesh)
         self.session.commit()
@@ -56,21 +57,32 @@ class SessionRepository:
             sesh.session_closed = 1
             self.session.commit()
         else:
-            raise ValueError(f"Session with id {session_id} is already closed or does not exist.")
+            raise ValueError(
+                f"Session with id {session_id} is already closed or does not exist."
+            )
         return sesh
 
     def get_open_session(self, project_id: int):
         # Should get the open session for the given project_id
-        return self.session.query(Session).filter_by(project_id=project_id, session_closed=0).first()
-    
+        return (
+            self.session.query(Session)
+            .filter_by(project_id=project_id, session_closed=0)
+            .first()
+        )
+
     def get_all_sessions_per_project_id(self, project_id: int):
         return self.session.query(Session).filter_by(project_id=project_id).all()
 
     def are_there_open_sessions(self):
         return self.session.query(Session).filter_by(session_closed=0).count() > 0
-    
+
     def is_there_open_session(self, project_id: int):
-        return self.session.query(Session).filter_by(project_id=project_id, session_closed=0).count() > 0
-    
+        return (
+            self.session.query(Session)
+            .filter_by(project_id=project_id, session_closed=0)
+            .count()
+            > 0
+        )
+
     def get_all_sessions(self, project_id: int):
         return self.session.query(Session).filter_by(project_id=project_id).all()
