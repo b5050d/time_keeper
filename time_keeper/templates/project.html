@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.project_name }} — Time Keeper{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 2.5rem 0 2rem;
+    }
+
+    .page-header .eyebrow {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .page-header h1 {
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .divider {
+        width: 48px;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 2px;
+        margin-top: 0.5rem;
+    }
+
+    .header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .btn-delete {
+        flex-shrink: 0;
+        margin-top: 0.5rem;
+        padding: 0.45rem 1rem;
+        background: transparent;
+        border: 1px solid #5c2d2d;
+        border-radius: 7px;
+        color: #e05c5c;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-delete:hover {
+        background: rgba(224, 92, 92, 0.12);
+        border-color: #e05c5c;
+    }
+
+    /* ── Stats row ────────────────────────────────────── */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1;
+    }
+
+    .stat-unit {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+    }
+
+    /* ── Table card ───────────────────────────────────── */
+    .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 0.75rem;
+    }
+
+    .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead tr {
+        background: #1c2130;
+        border-bottom: 1px solid var(--border);
+    }
+
+    thead th {
+        padding: 0.85rem 1.25rem;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.12s;
+    }
+
+    tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background: #1a1f2b;
+    }
+
+    tbody td {
+        padding: 1rem 1.25rem;
+        font-size: 0.92rem;
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .id-badge {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        background: #1e2535;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        font-size: 0.78rem;
+        font-family: 'Courier New', monospace;
+        color: var(--muted);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 5px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .status-open {
+        background: rgba(91, 141, 238, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(91, 141, 238, 0.35);
+    }
+
+    .status-closed {
+        background: rgba(107, 114, 128, 0.15);
+        color: var(--muted);
+        border: 1px solid rgba(107, 114, 128, 0.3);
+    }
+
+    .notes-cell {
+        color: var(--muted);
+        font-style: italic;
+        font-size: 0.88rem;
+        max-width: 260px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ── Empty state ──────────────────────────────────── */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .empty-state .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+    }
+
+    .empty-state p {
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <span class="eyebrow"><a href="/projects" style="color:inherit;text-decoration:none;">Projects</a> &rsaquo; Project</span>
+    <div class="header-row">
+        <div>
+            <h1>{{ project.project_name }}</h1>
+            <div class="divider"></div>
+        </div>
+        <form id="delete-form" onsubmit="deleteProject(event)">
+            <button type="submit" class="btn-delete">Delete Project</button>
+        </form>
+    </div>
+</section>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <span class="stat-label">Total Hours</span>
+        <span class="stat-value">{{ total_hours }}</span>
+        <span class="stat-unit">hours logged</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Sessions</span>
+        <span class="stat-value">{{ sessions | length }}</span>
+        <span class="stat-unit">total sessions</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Project ID</span>
+        <span class="stat-value" style="font-size:1.4rem;font-family:'Courier New',monospace;">{{ project.project_id }}</span>
+        <span class="stat-unit">&nbsp;</span>
+    </div>
+</div>
+
+<p class="section-title">Sessions</p>
+<div class="table-card">
+    {% if sessions %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessions | sort(attribute='session_start_time', reverse=True) %}
+            <tr>
+                <td><span class="id-badge">{{ s.session_id }}</span></td>
+                <td>{{ s.session_start_time.strftime('%Y-%m-%d %H:%M') if s.session_start_time else '—' }}</td>
+                <td>{{ s.session_end_time.strftime('%Y-%m-%d %H:%M') if s.session_end_time else '—' }}</td>
+                <td>{{ s.session_duration ~ ' h' if s.session_duration is not none else '—' }}</td>
+                <td>
+                    {% if s.session_closed %}
+                    <span class="status-badge status-closed">Closed</span>
+                    {% else %}
+                    <span class="status-badge status-open">Open</span>
+                    {% endif %}
+                </td>
+                <td class="notes-cell">{{ s.session_notes if s.session_notes else '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">&#9200;</div>
+        <p>No sessions recorded for this project yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function deleteProject(e) {
+        e.preventDefault();
+        if (!confirm("Delete project '{{ project.project_name }}'? This cannot be undone.")) return;
+        const resp = await fetch("/project/{{ project.project_id }}/delete", { method: "POST" });
+        if (resp.ok) {
+            window.location.href = "/projects";
+        }
+    }
+</script>
+{% endblock %}

@@ -84,6 +84,11 @@
     .project-name {
         font-weight: 600;
         color: var(--text);
+        text-decoration: none;
+    }
+
+    .project-name:hover {
+        color: var(--accent);
     }
 
     .id-badge {
@@ -95,6 +100,59 @@
         font-size: 0.78rem;
         font-family: 'Courier New', monospace;
         color: var(--muted);
+    }
+
+    /* ── New project form ─────────────────────────────── */
+    .new-project-form {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .new-project-input {
+        flex: 1;
+        padding: 0.7rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: border-color 0.15s;
+    }
+
+    .new-project-input:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .new-project-input::placeholder {
+        color: var(--muted);
+    }
+
+    .btn-create {
+        padding: 0.7rem 1.25rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: filter 0.15s;
+        white-space: nowrap;
+    }
+
+    .btn-create:hover {
+        filter: brightness(1.15);
+    }
+
+    .form-error {
+        font-size: 0.82rem;
+        color: #e05c5c;
+        margin-top: -0.75rem;
+        display: none;
     }
 
     /* ── Empty state ──────────────────────────────────── */
@@ -123,7 +181,13 @@
     <div class="divider"></div>
 </section>
 
-<div class="table-card">
+<form class="new-project-form" id="new-project-form">
+    <input class="new-project-input" id="new-project-name" type="text" placeholder="New project name…" autocomplete="off">
+    <button class="btn-create" type="submit">Create</button>
+</form>
+<p class="form-error" id="form-error"></p>
+
+<div class="table-card" id="projects-table">
     {% if projects %}
     <table>
         <thead>
@@ -136,7 +200,7 @@
             {% for project in projects %}
             <tr>
                 <td><span class="id-badge">{{ project.project_id }}</span></td>
-                <td><span class="project-name">{{ project.project_name }}</span></td>
+                <td><a href="/project/{{ project.project_id }}" class="project-name">{{ project.project_name }}</a></td>
             </tr>
             {% endfor %}
         </tbody>
@@ -148,4 +212,52 @@
     </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const form    = document.getElementById('new-project-form');
+    const input   = document.getElementById('new-project-name');
+    const errMsg  = document.getElementById('form-error');
+    const table   = document.getElementById('projects-table');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+
+        errMsg.style.display = 'none';
+
+        const resp = await fetch('/create_project', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ project_name: name }),
+        });
+
+        if (resp.ok) {
+            const project = await resp.json();
+            input.value = '';
+
+            // Remove empty state if present
+            const empty = table.querySelector('.empty-state');
+            if (empty) {
+                table.innerHTML = `<table>
+                    <thead><tr><th>ID</th><th>Project Name</th></tr></thead>
+                    <tbody id="project-tbody"></tbody>
+                </table>`;
+            }
+
+            const tbody = table.querySelector('tbody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><span class="id-badge">${project.project_id}</span></td>
+                <td><a href="/project/${project.project_id}" class="project-name">${project.project_name}</a></td>`;
+            tbody.appendChild(row);
+        } else {
+            const data = await resp.json();
+            errMsg.textContent = data.error || 'Failed to create project.';
+            errMsg.style.display = 'block';
+        }
+    });
+</script>
 {% endblock %}

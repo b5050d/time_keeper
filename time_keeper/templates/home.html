@@ -166,6 +166,40 @@
         cursor: not-allowed;
         transform: none;
     }
+
+    /* ── Session notes ────────────────────────────────── */
+    .session-notes {
+        display: none;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .session-notes.visible {
+        display: flex;
+    }
+
+    .notes-textarea {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+        transition: border-color 0.15s;
+    }
+
+    .notes-textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .notes-textarea::placeholder {
+        color: var(--muted);
+    }
 </style>
 {% endblock %}
 
@@ -182,7 +216,7 @@
         <select class="project-select" id="project-select" name="project_id">
             <option value="" disabled selected>— select a project —</option>
             {% for project in projects %}
-            <option value="{{ project.project_id }}">{{ project.project_name }}</option>
+            <option value="{{ project.project_name }}">{{ project.project_name }}</option>
             {% endfor %}
         </select>
     </div>
@@ -198,5 +232,95 @@
         <button class="btn btn-start" id="btn-start">Start</button>
         <button class="btn btn-stop"  id="btn-stop" disabled>Stop</button>
     </div>
+
+    <div class="session-notes" id="session-notes">
+        <label class="field-label" for="session-comment">Session Notes</label>
+        <textarea class="notes-textarea" id="session-comment" placeholder="What did you work on?"></textarea>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const btnStart = document.getElementById('btn-start');
+    const btnStop  = document.getElementById('btn-stop');
+    const select   = document.getElementById('project-select');
+    const notes    = document.getElementById('session-notes');
+    const comment  = document.getElementById('session-comment');
+    const clockH   = document.getElementById('clock-h');
+    const clockM   = document.getElementById('clock-m');
+    const clockS   = document.getElementById('clock-s');
+
+    let timerInterval = null;
+    let startedAt = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function startClock() {
+        startedAt = Date.now();
+        timerInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+            clockH.textContent = pad(Math.floor(elapsed / 3600));
+            clockM.textContent = pad(Math.floor((elapsed % 3600) / 60));
+            clockS.textContent = pad(elapsed % 60);
+        }, 1000);
+    }
+
+    function stopClock() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        clockH.textContent = '00';
+        clockM.textContent = '00';
+        clockS.textContent = '00';
+    }
+
+    btnStart.addEventListener('click', async () => {
+        const projectName = select.value;
+        if (!projectName) { alert('Please select a project first.'); return; }
+
+        btnStart.disabled = true;
+        select.disabled   = true;
+
+        const resp = await fetch('/session/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ project_name: projectName }),
+        });
+
+        if (resp.ok) {
+            btnStop.disabled = false;
+            comment.value    = '';
+            notes.classList.add('visible');
+            startClock();
+        } else {
+            const data = await resp.json();
+            alert(data.error || 'Failed to start session.');
+            btnStart.disabled = false;
+            select.disabled   = false;
+        }
+    });
+
+    btnStop.addEventListener('click', async () => {
+        const projectName = select.value;
+
+        btnStop.disabled = true;
+
+        const resp = await fetch('/session/stop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ project_name: projectName, session_comments: comment.value.trim() || null }),
+        });
+
+        if (resp.ok) {
+            stopClock();
+            notes.classList.remove('visible');
+            btnStart.disabled = false;
+            select.disabled   = false;
+        } else {
+            const data = await resp.json();
+            alert(data.error || 'Failed to stop session.');
+            btnStop.disabled = false;
+        }
+    });
+</script>
 {% endblock %}

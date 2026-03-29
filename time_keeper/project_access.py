@@ -60,3 +60,12 @@ class ProjectRepository:
             .first()
             is not None
         )
+
+    def delete_project(self, project_id: int):
+        """
+        Delete a project by ID
+        """
+        project = self.get_by_id(project_id)
+        if project:
+            self.session.delete(project)
+            self.session.commit()

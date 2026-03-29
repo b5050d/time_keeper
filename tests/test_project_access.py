@@ -84,3 +84,17 @@ def test_does_project_exist(prorep):
     # Check what happens when there is a matching project
     result = prorep.does_project_exist(project.project_name)
     assert result is True
+
+
+def test_delete_project(prorep):
+    # Check what happens when no project exists
+    prorep.delete_project(1)
+
+    # Check what happens when there are projects, but no matching project
+    project = prorep.create("project2")
+    prorep.delete_project(2)
+
+    # Check what happens when there is a matching project
+    prorep.delete_project(project.project_id)
+    result = prorep.get_by_id(project.project_id)
+    assert result is None
